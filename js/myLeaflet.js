@@ -13,7 +13,7 @@ var allOverlayLayers = [];
 // Add Icons
 var ProjectsIcons = L.Icon.extend({
     options: {
-        shadowUrl: '../img/shadow.png',
+        shadowUrl: '/img/shadow.png',
         iconSize:     [32, 32],
         shadowSize:   [2, 2],
         iconAnchor:   [12, 20],
@@ -23,7 +23,7 @@ var ProjectsIcons = L.Icon.extend({
 });
 
 var Objects = new ProjectsIcons({iconUrl: "https://cdn-icons-png.flaticon.com/128/2579/2579648.png"});
-var Texts = new ProjectsIcons({iconUrl: "../img/book.png", iconSize: [25, 25]});
+var Texts = new ProjectsIcons({iconUrl: "/img/book.png", iconSize: [25, 25]});
 var Languages = new ProjectsIcons({iconUrl: "https://cdn-icons-png.flaticon.com/128/3269/3269817.png"});
 
 // Theme-based icon mapping
