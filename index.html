@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map of Mediterranean Research</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+ <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""/>
+    <link rel="stylesheet" href="css/leaflet.css">
+    <style>
+        .leaflet-tile {
+            filter: grayscale(100%);
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#header').load('header.html');
+        });
+    </script>
+    </head>
+  <body>
+        <!-- start header (incl.navbar) -->
+    <div id="header"></div>
+    <!-- end header -->
+     <!-- Password protection script -->
+    <script>
+  const correctPassword = "Mittelmeer2026";
+  
+  // Check if already authenticated in this session
+  if (sessionStorage.getItem('authenticated') !== 'true') {
+    const userPassword = prompt("Enter password:");
+    
+    if (userPassword === correctPassword) {
+      sessionStorage.setItem('authenticated', 'true');
+    } else {
+      document.body.innerHTML = "<h1>Access Denied</h1>";
+    }
+  }
+</script>
+<!-- End password protection script -->
+    <div class="container">
+      <h1 class="mt-5">Transmediterranean Entanglements</h1>
+      <div class="alert alert-info" role="alert">
+        <h4 class="alert-heading">Note:</h4>
+        <p>This is a prototype map to demonstrate some ideas for visualising research in the Mediterranean.</p>
+    </div>
+    <p>What is important is:</p>
+    <ul>
+      <li>The map shows <strong>subprojects</strong> at their geographical locations.</li>
+      <li>Projects are categorized by <strong>theme</strong> (Objects, Texts, or Languages), indicated by different colored markers.</li>
+      <li>Use the layer control (box on the top right of the map) to filter projects by method, theme, or time period.</li>
+    </ul>
+      <div class="container">
+      <h2 class="mt-3">Legend</h2>
+      <ul>
+        <li><strong>"Vase" markers:</strong> Objects</li>
+        <li><strong>"Book" markers:</strong> Texts</li>
+        <li><strong>"Comic" markers:</strong> Languages</li>
+        <li><strong>Polylines:</strong> Research methods: click on a method in the filter box to see how its used across projects.</li>
+      </ul> 
+  </div>
+  <div class="alert alert-danger" role="alert">
+  If you want your project to be added to this map, please fill in the form below it.
+</div>
+<div class="container">
+      <div class="row">
+          <div id="map"></div>
+        </div>
+      </div>
+    </div> 
+    <div class="container">
+      <h2 class="mt-5">Add Your Project</h2>
+      <form id="my_form">
+        <div class="mb-3">
+          <label for="name" class="form-label">Project Name</label>
+          <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+          <div class="mb-3">
+          <label for="pi" class="form-label">Person responsible</label>
+          <input type="text" class="form-control" id="pi" name="pi" required>
+        </div>
+        <div class="mb-3">
+          <label for="location" class="form-label">Location</label>
+          <input type="text" class="form-control" id="location" name="location" required>
+        </div>
+        <div class="mb-3 form-check">
+  <input type="checkbox" class="form-check-input" id="findCoordinates">
+  <label class="form-check-label" for="findCoordinates">
+    Find coordinates by clicking on map
+  </label>
+</div>
+          <div class="mb-3">
+            <div class="row">
+              <div class="col">
+         <label for="latitude" class="form-label">Latitude</label>
+          <input type="text" class="form-control" id="latitude" name="latitude" required>
+              </div>
+              <div class="col">
+          <label for="longitude" class="form-label">Longitude</label>
+          <input type="text" class="form-control" id="longitude" name="longitude" required>               
+              </div>
+            </div>
+        <div class="mb-3">
+          <label for="theme" class="form-label">Theme</label>
+          <select class="form-select" id="theme" name="theme" required>
+            <option value="">Select a theme</option>
+            <option value="Objects">Objects</option>
+            <option value="Texts">Texts</option>
+            <option value="Languages">Languages</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="method" class="form-label">Method</label>
+          <select class="form-select" id="method" name="method" required onchange="toggleMethodInput()">
+            <option value="">Select a method</option>
+            <option value="Cabotage">Cabotage</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-3" id="methodInputDiv" style="display: none;">
+          <label for="methodOther" class="form-label">Specify Method</label>
+          <input type="text" class="form-control" id="methodOther" name="methodOther" placeholder="Enter your method">
+        </div>
+        <div class="mb-3">
+          <label for="period" class="form-label">Time Period</label>
+          <select class="form-select" id="period" name="period" required>
+            <option value="">Select a time period</option>
+            <option value="Early History">Early History</option>
+            <option value="classical world">Classical World</option>
+            <option value="Mittelalter">Mittelalter</option>
+            <option value="modern history">Early Modern</option>
+            <option value="17th-20th century">17th-20th century</option>
+            <option value="19th century/20th century">19th century/20th century</option>
+          </select>
+        </div>
+        <button type="submit" id="submitBtn" class="btn btn-primary">Submit</button>
+      </form>
+    </div>
+    <script>
+      function toggleMethodInput() {
+        const methodSelect = document.getElementById('method');
+        const methodInputDiv = document.getElementById('methodInputDiv');
+        if (methodSelect.value === 'other') {
+          methodInputDiv.style.display = 'block';
+          document.getElementById('methodOther').required = true;
+        } else {
+          methodInputDiv.style.display = 'none';
+          document.getElementById('methodOther').required = false;
+        }
+      }
+    </script> 
+  <div class="container">
+    <footer class="pt-5 my-5 text-muted border-top">
+      &copy; 2026 Mittelmeer Project
+    </footer> 
+  </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""></script>
+<script src="js/myLeaflet.js"></script>
+<script src="js/submit.js"></script>
+    </body>
+</html>
